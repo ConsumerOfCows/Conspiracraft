@@ -48,8 +48,9 @@ public class Region {
         for (Chunk chunk : chunks) {
             int[] blockData = chunk.getBlockData();
             int[] lightData = chunk.getLightData();
+            int[] fluidData = chunk.getFluidData();
             long[] lodData = chunk.lods;
-            dataSize += 5+chunk.blockPalette.size()+(blockData == null ? 0 : blockData.length)+chunk.lightPalette.size()+(lightData == null ? 0 : lightData.length)+(lodData == null ? 0 : lodData.length*2);
+            dataSize += 7+chunk.blockPalette.size()+(blockData == null ? 0 : blockData.length)+chunk.lightPalette.size()+(lightData == null ? 0 : lightData.length)+chunk.fluidPalette.size()+(fluidData == null ? 0 : fluidData.length)+(lodData == null ? 0 : lodData.length*2);
         }
         MappedByteBuffer data = out.map(FileChannel.MapMode.READ_WRITE, 0, dataSize * 4L);
         data.order(ByteOrder.BIG_ENDIAN);
@@ -64,6 +65,11 @@ public class Region {
             subdata = chunk.getLightData();
             subdata = subdata == null ? emptyData : subdata;
             palette = chunk.getLightPalette();
+            putInts(data, palette);
+            putInts(data, subdata);
+            subdata = chunk.getFluidData();
+            subdata = subdata == null ? emptyData : subdata;
+            palette = chunk.getFluidPalette();
             putInts(data, palette);
             putInts(data, subdata);
             long[] subdataL = chunk.lods;
@@ -96,6 +102,8 @@ public class Region {
             chunk.setBlockData(getInts(data));
             chunk.setLightPalette(getInts(data));
             chunk.setLightData(getInts(data));
+            chunk.setFluidPalette(getInts(data));
+            chunk.setFluidData(getInts(data));
             chunk.setLodData(getLongs(data));
         }
         Utils.unmap(data);
