@@ -4,6 +4,8 @@ import org.conspiracraft.audio.AudioController;
 import org.conspiracraft.audio.Sounds;
 import org.conspiracraft.audio.Source;
 import org.conspiracraft.blocks.types.BlockTypes;
+import org.conspiracraft.entities.types.EntityType;
+import org.conspiracraft.entities.types.EntityTypes;
 import org.conspiracraft.physics.PhysicsHelper;
 import org.conspiracraft.utils.Utils;
 import org.conspiracraft.world.World;

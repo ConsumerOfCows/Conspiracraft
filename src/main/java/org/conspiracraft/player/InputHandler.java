@@ -1,12 +1,10 @@
 package org.conspiracraft.player;
 
-import org.conspiracraft.entities.ComplexEntityTypes;
-import org.conspiracraft.entities.EntityTypes;
+import org.conspiracraft.entities.types.ComplexEntityTypes;
 import org.conspiracraft.entities.ZombieEntity;
 import org.conspiracraft.gui.GUI;
 import org.conspiracraft.Main;
 import org.conspiracraft.Window;
-import org.conspiracraft.audio.AudioController;
 import org.conspiracraft.graphics.Renderer;
 import org.conspiracraft.gui.Menu;
 import org.conspiracraft.items.Item;
@@ -14,7 +12,6 @@ import org.conspiracraft.items.types.ItemTypes;
 import org.conspiracraft.world.World;
 import org.conspiracraft.world.shapes.Blob;
 import org.joml.*;
-import org.lwjgl.openal.AL10;
 import org.lwjgl.system.MemoryUtil;
 
 import java.lang.Math;

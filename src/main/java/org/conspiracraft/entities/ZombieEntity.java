@@ -6,6 +6,7 @@ import org.conspiracraft.audio.SFX;
 import org.conspiracraft.audio.Sounds;
 import org.conspiracraft.audio.Source;
 import org.conspiracraft.blocks.types.BlockTypes;
+import org.conspiracraft.entities.types.EntityType;
 import org.conspiracraft.physics.AABB;
 import org.conspiracraft.physics.PhysicsHelper;
 import org.conspiracraft.graphics.textures.Textures;
@@ -41,13 +42,8 @@ public class ZombieEntity extends Entity {
         int blockOn = PhysicsHelper.getAnyBlock(footAABB).block();
         boolean onSolid = BlockTypes.blockTypes[blockOn >> 16].blockProperties.isCollidable;
         ArrayList<AABB> aabbs = new ArrayList<>(List.of());
-        for (Entity entity : World.entities) {
-            if (entity.hostile()) {
-                aabbs.add(entity.aabb);
-                if (footAABB.intersects(entity.aabb)) {onSolid = true;}
-            }
-        }
-        for (Entity entity : World.entitiesComplex) {
+        List<Entity> entities = World.getEntities(pos, 64, false);
+        for (Entity entity : entities) {
             if (entity.hostile()) {
                 aabbs.add(entity.aabb);
                 if (footAABB.intersects(entity.aabb)) {onSolid = true;}

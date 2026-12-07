@@ -9,9 +9,9 @@ import org.joml.*;
 
 import java.lang.Math;
 import java.util.ArrayList;
+import java.util.List;
 
 import static org.conspiracraft.utils.Utils.sign;
-import static org.conspiracraft.world.World.entities;
 import static org.conspiracraft.world.World.regionBits;
 
 public class PhysicsHelper {
@@ -86,15 +86,8 @@ public class PhysicsHelper {
         }
         return new BlockResult(hX, hY, hZ, block);
     }
-    public static Entity getAnyEntity(AABB aabb) {
-        for (Entity entity : entities) {
-            if (entity.playerCollidesWith() && aabb.intersects(entity.aabb)) {
-                return entity;
-            }
-        }
-        return null;
-    }
     public static Entity getAnyEntityPlayerCollidesWith(AABB aabb) {
+        List<Entity> entities = World.getEntities(new Vector3d(aabb.xMin, aabb.yMin, aabb.zMin), 64, false);
         for (Entity entity : entities) {
             if (entity.playerCollidesWith() && aabb.intersects(entity.aabb)) {
                 return entity;

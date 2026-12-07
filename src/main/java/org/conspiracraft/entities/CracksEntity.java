@@ -1,19 +1,13 @@
 package org.conspiracraft.entities;
 
 import org.conspiracraft.Main;
-import org.conspiracraft.audio.AudioController;
 import org.conspiracraft.audio.BlockSFX;
-import org.conspiracraft.audio.Source;
-import org.conspiracraft.effects.Particle;
+import org.conspiracraft.entities.types.EntityType;
+import org.conspiracraft.entities.types.EntityTypes;
 import org.conspiracraft.player.HandManager;
-import org.conspiracraft.player.Player;
 import org.conspiracraft.world.World;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
-import org.joml.Vector3f;
-import org.joml.Vector4f;
-
-import static org.conspiracraft.world.World.effects;
 
 public class CracksEntity extends Entity {
     public CracksEntity(EntityType type, Vector3d pos, Matrix4f matrix, float scaleOffset) {

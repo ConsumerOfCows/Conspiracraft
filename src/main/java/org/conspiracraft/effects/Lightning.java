@@ -6,7 +6,7 @@ import org.conspiracraft.audio.Sounds;
 import org.conspiracraft.audio.Source;
 import org.conspiracraft.blocks.BlockTags;
 import org.conspiracraft.entities.AshEntity;
-import org.conspiracraft.entities.EntityTypes;
+import org.conspiracraft.entities.types.EntityTypes;
 import org.conspiracraft.world.World;
 import org.conspiracraft.world.types.WorldTypes;
 import org.joml.*;

@@ -2,12 +2,12 @@ package org.conspiracraft.entities;
 
 import org.conspiracraft.Main;
 import org.conspiracraft.blocks.types.BlockTypes;
+import org.conspiracraft.entities.types.EntityType;
 import org.conspiracraft.physics.AABB;
 import org.conspiracraft.physics.PhysicsHelper;
 import org.conspiracraft.utils.Utils;
 import org.conspiracraft.world.World;
 import org.joml.Matrix4f;
-import org.joml.Vector2i;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
 

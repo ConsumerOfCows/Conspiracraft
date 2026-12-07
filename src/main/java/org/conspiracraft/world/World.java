@@ -13,7 +13,6 @@ import org.conspiracraft.blocks.types.BlockTypes;
 import org.conspiracraft.blocks.types.LightBlockType;
 import org.conspiracraft.effects.Effect;
 import org.conspiracraft.effects.Particle;
-import org.conspiracraft.entities.ComplexEntityType;
 import org.conspiracraft.entities.Entity;
 import org.conspiracraft.graphics.textures.Textures;
 import org.conspiracraft.items.Item;
@@ -59,6 +58,7 @@ public class World {
     public static final int regionSizeChunks = 8;
     public static final long regionSizeChunksL = regionSizeChunks;
     public static final int regionSize = regionSizeChunks*chunkSize;
+    public static final int halfRegionSize = regionSize/2;
     public static final int regionBits = Integer.numberOfTrailingZeros(regionSize);
     public static final int regionBitsChunks = Integer.numberOfTrailingZeros(regionSizeChunks);
     public static final int sizeRegions = sizeChunks>> regionBitsChunks;
@@ -170,19 +170,19 @@ public class World {
         Utils.unmap(data);
         out.close();
 
-        IntArrayList entitiesData = new IntArrayList();
-        i = 0;
-        for (Entity entity : entities) {
-            int[] entityData = entity.getData();
-            entitiesData.addElements(i, entityData);
-            i += entityData[0]+1;
-        }
-        out = FileChannel.open(Path.of(path + "entities.data"), StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-        data = out.map(FileChannel.MapMode.READ_WRITE, 0, entitiesData.size() * 4L);
-        data.order(ByteOrder.BIG_ENDIAN);
-        data.asIntBuffer().put(entitiesData.toIntArray());
-        Utils.unmap(data);
-        out.close();
+//        IntArrayList entitiesData = new IntArrayList();
+//        i = 0;
+//        for (Entity entity : entities) {
+//            int[] entityData = entity.getData();
+//            entitiesData.addElements(i, entityData);
+//            i += entityData[0]+1;
+//        }
+//        out = FileChannel.open(Path.of(path + "entities.data"), StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+//        data = out.map(FileChannel.MapMode.READ_WRITE, 0, entitiesData.size() * 4L);
+//        data.order(ByteOrder.BIG_ENDIAN);
+//        data.asIntBuffer().put(entitiesData.toIntArray());
+//        Utils.unmap(data);
+//        out.close();
         System.out.println("Took " + (System.currentTimeMillis()-start) + "ms to save world. ");
     }
     public static boolean previouslyGenerated = false;
@@ -220,57 +220,6 @@ public class World {
 
             FileChannel in;// = FileChannel.open(Path.of(path + "heightmap.data"), StandardOpenOption.READ);
             MappedByteBuffer data;// = in.map(FileChannel.MapMode.READ_ONLY, 0, in.size());
-//            data.order(ByteOrder.BIG_ENDIAN);
-//            data.asShortBuffer().get(oldHeightmap);
-//            Utils.unmap(data);
-//            in.close();
-
-//            in = FileChannel.open(Path.of(path + "lods.data"), StandardOpenOption.READ);
-//            data = in.map(FileChannel.MapMode.READ_ONLY, 0, in.size());
-//            data.order(ByteOrder.BIG_ENDIAN);
-//            data.asLongBuffer().get(lods);
-//            Utils.unmap(data);
-//            in.close();
-
-//            in = FileChannel.open(Path.of(path + "regions.data"), StandardOpenOption.READ);
-//            data = in.map(FileChannel.MapMode.READ_ONLY, 0, in.size());
-//            data.order(ByteOrder.BIG_ENDIAN);
-//            data.asLongBuffer().get(oldRegions);
-//            Utils.unmap(data);
-//            in.close();
-
-//            in = FileChannel.open(Path.of(path + "chunks.data"), StandardOpenOption.READ);
-//            data = in.map(FileChannel.MapMode.READ_ONLY, 0, in.size());
-//            data.order(ByteOrder.BIG_ENDIAN);
-//            IntBuffer chunkData = data.asIntBuffer();
-//            for (int chunkPos = 0; chunkPos < oldchunks.length; chunkPos++) {
-//                Chunk chunk = new Chunk(chunkPos);
-//
-//                int dataSize = chunkData.get();
-//                int[] subdata = new int[dataSize];
-//                chunkData.get(subdata);
-//                chunk.setBlockPalette(subdata);
-//
-//                dataSize = chunkData.get();
-//                subdata = new int[dataSize];
-//                chunkData.get(subdata);
-//                chunk.setBlockData(subdata);
-//
-//                dataSize = chunkData.get();
-//                subdata = new int[dataSize];
-//                chunkData.get(subdata);
-//                chunk.setLightPalette(subdata);
-//
-//                dataSize = chunkData.get();
-//                subdata = new int[dataSize];
-//                chunkData.get(subdata);
-//                chunk.setLightData(subdata);
-//
-//                oldchunks[chunkPos] = chunk;
-//            }
-//            Utils.unmap(data);
-//            in.close();
-
             if (Files.exists(Path.of(path + "items.data"))) {
                 in = FileChannel.open(Path.of(path + "items.data"), StandardOpenOption.READ);
                 data = in.map(FileChannel.MapMode.READ_ONLY, 0, in.size());
@@ -280,21 +229,6 @@ public class World {
                     int itemDataLength = itemsData.get();
                     if (itemDataLength > 0) {
                         items.add(ItemTypes.loadItem(itemsData));
-                    }
-                }
-                Utils.unmap(data);
-                in.close();
-            }
-
-            if (Files.exists(Path.of(path + "entities.data"))) {
-                in = FileChannel.open(Path.of(path + "entities.data"), StandardOpenOption.READ);
-                data = in.map(FileChannel.MapMode.READ_ONLY, 0, in.size());
-                data.order(ByteOrder.BIG_ENDIAN);
-                IntBuffer entitiesData = data.asIntBuffer();
-                while (entitiesData.position() < entitiesData.capacity()) {
-                    int itemDataLength = entitiesData.get();
-                    if (itemDataLength > 0) {
-                        entitiesAddQueue.add(Entity.load(entitiesData));
                     }
                 }
                 Utils.unmap(data);
@@ -353,6 +287,7 @@ public class World {
     }
     public static long packRegionPos(int x, int y, int z) {return ((long)x << 42) | ((long)z << 20) | (long)y;}
     public static long packRegionPos(Vector3i pos) {return ((long)pos.x() << 42) | ((long)pos.z() << 20) | (long)pos.y();}
+    public static long packRegionPosFromGlobal(Vector3d pos) {return (((long)pos.x()>>regionBits) << 42) | (((long)pos.z()>>regionBits) << 20) | ((long)pos.y()>>regionBits);}
 //    public static final long[] lods = new long[sizeLods*sizeLods*heightLods];
 //    public static int packLodPos(int x, int y, int z) {return x+y*sizeLods+z*sizeLods*heightLods;}
 //    public static int packLodPos(Vector3i pos) {return pos.x()+pos.y()*sizeLods+pos.z()*sizeLods*heightLods;}
@@ -769,21 +704,15 @@ public class World {
 
     public static final ArrayDeque<Entity> entitiesAddQueue = new ArrayDeque<>();
     public static final List<Effect> effects = new ArrayList<>();
-    public static final List<Entity> entities = new ArrayList<>(); //never add to this, add to the queue instead.
-    public static final List<Entity> entitiesComplex = new ArrayList<>(); //never add to this, add to the queue instead.
     public static void tick() {
-        for (int i = 0; i < entities.size(); i++) {
-            if(entities.get(i).tick()) {entities.remove(i--);}
-        }
-        for (int i = 0; i < entitiesComplex.size(); i++) {
-            if(entitiesComplex.get(i).tick()) {entitiesComplex.remove(i--);}
+        for (Region region : regions.values()) {
+            region.tick();
         }
         while (!entitiesAddQueue.isEmpty()) {
             Entity entity = entitiesAddQueue.poll();
-            if (entity.type instanceof ComplexEntityType) {
-                entitiesComplex.add(entity);
-            } else {
-                entities.add(entity);
+            Region region = getRegion(World.packRegionPosFromGlobal(entity.pos));
+            if (region != null) {
+                region.entities.add(entity);
             }
         }
         for (int i = 0; i < effects.size(); i++) {
@@ -791,20 +720,21 @@ public class World {
         }
     }
 
+    public static List<Entity> getEntities(List<Entity> dest, Region region, Vector3d pos, float range, boolean requireVulnerable) {
+        if (region != null) {region.getEntities(dest, pos, range, requireVulnerable);}
+        return dest;
+    }
     public static List<Entity> getEntities(Vector3d pos, float range, boolean requireVulnerable) {
         List<Entity> nearbyEntities = new ArrayList<>();
-        for (int i = 0; i < entities.size(); i++) {
-            Entity entity = entities.get(i);
-            if ((entity.type.vulnerable || !requireVulnerable) && entity.pos.distance(pos) <= range) {
-                nearbyEntities.add(entity);
-            }
-        }
-        for (int i = 0; i < entitiesComplex.size(); i++) {
-            Entity entity = entitiesComplex.get(i);
-            if ((entity.type.vulnerable || !requireVulnerable) && entity.pos.distance(pos) <= range) {
-                nearbyEntities.add(entity);
-            }
-        }
+        getEntities(nearbyEntities, getRegion(packRegionPosFromGlobal(pos)), pos, range, requireVulnerable);
+        getEntities(nearbyEntities, getRegion(packRegionPosFromGlobal(new Vector3d(pos.x()+(pos.x()%regionSize < halfRegionSize ? -regionSize : regionSize), pos.y(), pos.z()))), pos, range, requireVulnerable);
+        getEntities(nearbyEntities, getRegion(packRegionPosFromGlobal(new Vector3d(pos.x(), pos.y(), pos.z()+(pos.z()%regionSize < halfRegionSize ? -regionSize : regionSize)))), pos, range, requireVulnerable);
+        getEntities(nearbyEntities, getRegion(packRegionPosFromGlobal(new Vector3d(pos.x()+(pos.x()%regionSize < halfRegionSize ? -regionSize : regionSize), pos.y(), pos.z()+(pos.z()%regionSize < halfRegionSize ? -regionSize : regionSize)))), pos, range, requireVulnerable);
+        getEntities(nearbyEntities, getRegion(packRegionPosFromGlobal(pos)), new Vector3d(pos.x(), pos.y()+(pos.y()%regionSize < halfRegionSize ? -regionSize : regionSize), pos.z()), range, requireVulnerable);
+        getEntities(nearbyEntities, getRegion(packRegionPosFromGlobal(new Vector3d(pos.x()+(pos.x()%regionSize < halfRegionSize ? -regionSize : regionSize), pos.y()+(pos.y()%regionSize < halfRegionSize ? -regionSize : regionSize), pos.z()))), pos, range, requireVulnerable);
+        getEntities(nearbyEntities, getRegion(packRegionPosFromGlobal(new Vector3d(pos.x(), pos.y()+(pos.y()%regionSize < halfRegionSize ? -regionSize : regionSize), pos.z()+(pos.z()%regionSize < halfRegionSize ? -regionSize : regionSize)))), pos, range, requireVulnerable);
+        getEntities(nearbyEntities, getRegion(packRegionPosFromGlobal(new Vector3d(pos.x()+(pos.x()%regionSize < halfRegionSize ? -regionSize : regionSize), pos.y()+(pos.y()%regionSize < halfRegionSize ? -regionSize : regionSize), pos.z()+(pos.z()%regionSize < halfRegionSize ? -regionSize : regionSize)))), pos, range, requireVulnerable);
+
         nearbyEntities.sort(Comparator.comparingDouble(entity -> pos.distanceSquared(entity.pos)));
         return nearbyEntities;
     }

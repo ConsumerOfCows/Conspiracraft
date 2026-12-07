@@ -5,7 +5,7 @@ import org.conspiracraft.audio.AudioController;
 import org.conspiracraft.audio.SFX;
 import org.conspiracraft.audio.Sounds;
 import org.conspiracraft.audio.Source;
-import org.conspiracraft.entities.EntityTypes;
+import org.conspiracraft.entities.types.EntityTypes;
 import org.conspiracraft.graphics.Renderer;
 import org.conspiracraft.graphics.textures.Textures;
 import org.conspiracraft.items.types.GrappleItemType;

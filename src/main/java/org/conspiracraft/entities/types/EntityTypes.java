@@ -1,5 +1,6 @@
-package org.conspiracraft.entities;
+package org.conspiracraft.entities.types;
 
+import org.conspiracraft.entities.EntityTag;
 import org.conspiracraft.graphics.buffers.Buffer;
 import org.conspiracraft.graphics.textures.ImageHelper;
 import org.conspiracraft.graphics.textures.Textures;
@@ -34,14 +35,14 @@ public class EntityTypes {
     public static EntityType
             COW = create(new EntityType("animal/texture/cow").vulnerable()),
             SHEEP = create(new EntityType("animal/texture/sheep").vulnerable()),
-            FIREBALL = create(new EntityType("magic/texture/fireball")),
-            ASH = create(new EntityType("misc/texture/ash")),
-            SLIGHTLY_CRACKED = create(new EntityType("misc/texture/slightly_cracked")),
-            CRACKED = create(new EntityType("misc/texture/cracked")),
-            VERY_CRACKED = create(new EntityType("misc/texture/very_cracked")),
-            COMPLETELY_CRACKED = create(new EntityType("misc/texture/completely_cracked")),
+            FIREBALL = create(new FireballEntityType("magic/texture/fireball")),
+            ASH = create(new AshEntityType("misc/texture/ash")),
+            SLIGHTLY_CRACKED = create(new CracksEntityType("misc/texture/slightly_cracked")),
+            CRACKED = create(new CracksEntityType("misc/texture/cracked")),
+            VERY_CRACKED = create(new CracksEntityType("misc/texture/very_cracked")),
+            COMPLETELY_CRACKED = create(new CracksEntityType("misc/texture/completely_cracked")),
             ROPE = create(new EntityType("misc/texture/rope")),
-            FROG = create(new EntityType("animal/texture/frog").vulnerable());
+            FROG = create(new FrogEntityType("animal/texture/frog").vulnerable());
 
     private static EntityType create(EntityType type) {
         entityTypeMap.put(entityTypeMap.size(), type);
@@ -61,18 +62,20 @@ public class EntityTypes {
         int xOffset = 0;
         int yOffset = 0;
         for (EntityType entityType : entityTypeMap.values()) {
-            ByteBuffer entityBuf = Utils.imageToBuffer(Utils.loadImage("entity/"+entityType.name));
-            for (long row = 0; row < entityTexHeight; row++) {
-                memCopy(memAddress(entityBuf) + row * entityTexWidth * 4L,
-                        stagingBuffer.pointer.get(0) + (((yOffset + row) * Textures.entities.width + xOffset) * 4L),
-                        entityTexWidth * 4L);
-            }
-            memFree(entityBuf);
-            entityType.atlasOffset(xOffset, yOffset);
-            xOffset += entityTexWidth;
-            if (xOffset + entityTexWidth > Textures.entities.width) {
-                xOffset = 0;
-                yOffset += entityTexHeight;
+            if (!(entityType instanceof ComplexEntityType)) {
+                ByteBuffer entityBuf = Utils.imageToBuffer(Utils.loadImage("entity/" + entityType.name));
+                for (long row = 0; row < entityTexHeight; row++) {
+                    memCopy(memAddress(entityBuf) + row * entityTexWidth * 4L,
+                            stagingBuffer.pointer.get(0) + (((yOffset + row) * Textures.entities.width + xOffset) * 4L),
+                            entityTexWidth * 4L);
+                }
+                memFree(entityBuf);
+                entityType.atlasOffset(xOffset, yOffset);
+                xOffset += entityTexWidth;
+                if (xOffset + entityTexWidth > Textures.entities.width) {
+                    xOffset = 0;
+                    yOffset += entityTexHeight;
+                }
             }
         }
         ImageHelper.fillImage(stack, Textures.entities, stagingBuffer);

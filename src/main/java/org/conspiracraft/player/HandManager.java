@@ -5,7 +5,7 @@ import org.conspiracraft.blocks.types.BlockType;
 import org.conspiracraft.blocks.types.BlockTypes;
 import org.conspiracraft.entities.CracksEntity;
 import org.conspiracraft.entities.Entity;
-import org.conspiracraft.entities.EntityTypes;
+import org.conspiracraft.entities.types.EntityTypes;
 import org.conspiracraft.gui.GUI;
 import org.conspiracraft.items.ItemUseResult;
 import org.conspiracraft.items.types.ItemType;
@@ -99,7 +99,7 @@ public class HandManager {
 
     public static int mine(int damage) {
         CracksEntity entity = null;
-        for (Entity maybeEntity : World.entities) {
+        for (Entity maybeEntity : player.nearbyEntities) {
             if (maybeEntity instanceof CracksEntity cracksEntity && (int)maybeEntity.prevPos.x() == (int)player.selectedBlock.x()
                     && (int)maybeEntity.prevPos.y() == (int)player.selectedBlock.y()  && (int)maybeEntity.prevPos.z() == (int)player.selectedBlock.z()) {
                 entity = cracksEntity;
@@ -112,7 +112,7 @@ public class HandManager {
         if (resistance <= 0) {damage = 10000000;} else {damage = (int)(((float)damage)/resistance);}
         if (entity == null) {
             entity = new CracksEntity(EntityTypes.SLIGHTLY_CRACKED, new Vector3d(player.selectedBlock).add(0.5d, 0.5d, 0.5d), new Matrix4f().translate(0.5f, 0.5f, 0.5f).scale(1.01f), 0);
-            World.entities.add(entity);
+            World.entitiesAddQueue.addLast(entity);
         } else if (entity.mine(damage, BlockTypes.blockTypes[block >> 16].blockProperties.blockSFX)) {
             World.breakBlock((int)player.selectedBlock.x(), (int)player.selectedBlock.y(), (int)player.selectedBlock.z());
             return 300;

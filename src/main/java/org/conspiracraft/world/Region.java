@@ -2,10 +2,13 @@ package org.conspiracraft.world;
 
 import it.unimi.dsi.fastutil.floats.FloatArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
+import org.conspiracraft.entities.Entity;
 import org.conspiracraft.graphics.buffers.Buffer;
 import org.conspiracraft.graphics.buffers.BufferHelper;
+import org.conspiracraft.physics.AABB;
 import org.conspiracraft.utils.Utils;
 import org.joml.Matrix4f;
+import org.joml.Vector3d;
 import org.joml.Vector3i;
 import org.joml.Vector4f;
 import org.lwjgl.system.MemoryStack;
@@ -14,12 +17,15 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
+import java.nio.IntBuffer;
 import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.conspiracraft.graphics.Renderer.*;
 import static org.conspiracraft.world.World.*;
@@ -38,13 +44,21 @@ public class Region {
     public boolean neighborsGenerated = false;
     public final ArrayDeque<Vector3i> lightQueueSkipWG = new ArrayDeque<>();
     public final ArrayDeque<Vector3i> lightQueueSkip = new ArrayDeque<>();
+    public final List<Entity> entities = new ArrayList<>();
 
     public void save(String basePath) throws IOException {
         if (!generated || !neighborsGenerated) {return;}
         String path = basePath+"regions/";
         new File(path).mkdirs();
         FileChannel out = FileChannel.open(Path.of(path+condensedRegionPos+".data"), StandardOpenOption.READ, StandardOpenOption.WRITE, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
-        int dataSize = 0;
+        IntArrayList entitiesData = new IntArrayList();
+        int i = 0;
+        for (Entity entity : entities) {
+            int[] entityData = entity.getData();
+            entitiesData.addElements(i, entityData);
+            i += entityData[0]+1;
+        }
+        int dataSize = 1+entitiesData.size();
         for (Chunk chunk : chunks) {
             int[] blockData = chunk.getBlockData();
             int[] lightData = chunk.getLightData();
@@ -54,6 +68,7 @@ public class Region {
         }
         MappedByteBuffer data = out.map(FileChannel.MapMode.READ_WRITE, 0, dataSize * 4L);
         data.order(ByteOrder.BIG_ENDIAN);
+        putInts(data, entitiesData.toIntArray());
         int[] emptyData = new int[0];
         long[] emptyDataL = new long[0];
         for (Chunk chunk : chunks) {
@@ -97,6 +112,14 @@ public class Region {
         FileChannel in = FileChannel.open(path, StandardOpenOption.READ);
         MappedByteBuffer data = in.map(FileChannel.MapMode.READ_ONLY, 0, in.size());
         data.order(ByteOrder.BIG_ENDIAN);
+        int[] entitiesData = getInts(data);
+        for (int i = 0; i < entitiesData.length;) {
+            int entityDataLength = entitiesData[i++];
+            if (entityDataLength > 0) {
+                entitiesAddQueue.add(Entity.load(i, entitiesData));
+                i+=entityDataLength;
+            }
+        }
         for (Chunk chunk : chunks) {
             chunk.setBlockPalette(getInts(data));
             chunk.setBlockData(getInts(data));
@@ -122,6 +145,28 @@ public class Region {
         buf.asLongBuffer().get(longs);
         buf.position(buf.position()+longs.length*8);
         return longs;
+    }
+
+    public void tick() {
+        AABB regionAABB = new AABB(rX*regionSize, rY*regionSize, rZ*regionSize, (rX*regionSize)+regionSize-1, (rY*regionSize)+regionSize-1, (rZ*regionSize)+regionSize-1);
+        for (int i = 0; i < entities.size(); i++) {
+            Entity entity = entities.get(i);
+            if(entity.tick()) {entities.remove(i--);} else {
+                if (!entity.aabb.intersects(regionAABB)) {
+                    entities.remove(i--);
+                    entitiesAddQueue.addLast(entity);
+                }
+            }
+        }
+    }
+    public List<Entity> getEntities(List<Entity> dest, Vector3d pos, float range, boolean requireVulnerable) {
+        for (int i = 0; i < entities.size(); i++) {
+            Entity entity = entities.get(i);
+            if ((entity.type.vulnerable || !requireVulnerable) && entity.pos.distance(pos) <= range) {
+                dest.add(entity);
+            }
+        }
+        return dest;
     }
 
     public void setGenerated() {
@@ -319,6 +364,11 @@ public class Region {
             pushUBO.update(new Matrix4f().setTranslation((float) (offX-warpOffset.x()), (float) (offY-warpOffset.y()), (float) (offZ-warpOffset.z())), new Vector4f(1.f));
             pushUBO.push();
             vkCmdDrawIndexed(currentCmdBuffer, blockIndicesAmt, 1, 0, 0, 0);
+        }
+    }
+    public void drawEntities() {
+        for (Entity entity : entities) {
+            entity.draw();
         }
     }
 }

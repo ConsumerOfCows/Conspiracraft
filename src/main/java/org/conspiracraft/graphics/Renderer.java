@@ -8,9 +8,8 @@ import org.conspiracraft.Settings;
 import org.conspiracraft.blocks.Materials;
 import org.conspiracraft.blocks.types.BlockTypes;
 import org.conspiracraft.effects.Effect;
-import org.conspiracraft.entities.ComplexEntityTypes;
-import org.conspiracraft.entities.Entity;
-import org.conspiracraft.entities.EntityTypes;
+import org.conspiracraft.entities.types.ComplexEntityTypes;
+import org.conspiracraft.entities.types.EntityTypes;
 import org.conspiracraft.graphics.buffers.Buffer;
 import org.conspiracraft.Main;
 import org.conspiracraft.graphics.buffers.BufferHelper;
@@ -406,8 +405,9 @@ public class Renderer {
         //drawHeightmapDebug();
         //for (AmbientParticle particle : Main.player.ambientParticles) {particle.draw();}
         for (Effect effect : effects) {effect.draw();}
-        for (Entity entity : entities) {entity.draw();}
-        for (Entity entity : entitiesComplex) {entity.draw();}
+        for (Region region : World.getAllRegions()) {
+            region.drawEntities();
+        }
         if (Main.currentTick-player.tickDied > 150) {
             updatePipeline(Pipelines.BLOCK);
             pushUBO.updateTex(Textures.materials);

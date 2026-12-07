@@ -35,6 +35,7 @@ import java.lang.Math;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import static org.conspiracraft.Main.*;
@@ -277,7 +278,9 @@ public class Player {
 //        } else if (pos.y() >= 1000) { //going from planet orbit to space
 //            changePlanet(new Vector3d(World.worldType.getPlanet().pos).add(0, World.worldType.getPlanet().scale, 0), WorldTypes.SPACE);
 //        }
+        nearbyEntities = World.getEntities(pos, 64, false);
     }
+    public List<Entity> nearbyEntities = new ArrayList<>();
 
     public void changePlanet(Vector3d newPos, WorldType newWorldType) throws IOException, InterruptedException {
         if (newWorldType != null && timeMs-enteredWorld > 5000) { //5 second cooldown
@@ -442,12 +445,7 @@ public class Player {
                 pos.z() - width, pos.z() + width);
         Vector3d totalVel = new Vector3d(movement).add(vel).add(entityMoveFactor);
         ArrayList<AABB> aabbs = new ArrayList<>();
-        for (Entity entity : World.entities) {
-            if (entity.playerCollidesWith()) {
-                aabbs.add(entity.aabb);
-            }
-        }
-        for (Entity entity : entitiesComplex) {
+        for (Entity entity : nearbyEntities) {
             if (entity.playerCollidesWith()) {
                 aabbs.add(entity.aabb);
             }
@@ -541,12 +539,8 @@ public class Player {
     }
 
     public boolean safe(Vector3d pos) {
+        List<Entity> entities = getEntities(pos, 64, false);
         for (Entity entity : entities) {
-            if (EntityTags.hostile.tagged.contains(entity.type.id) && entity.pos.distance(pos) < 24) {
-                return false;
-            }
-        }
-        for (Entity entity : entitiesComplex) {
             if (EntityTags.hostile.tagged.contains(entity.type.id) && entity.pos.distance(pos) < 24) {
                 return false;
             }

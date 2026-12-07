@@ -1,6 +1,9 @@
-package org.conspiracraft.entities;
+package org.conspiracraft.entities.types;
 
+import org.conspiracraft.entities.Entity;
+import org.joml.Matrix4f;
 import org.joml.Vector2i;
+import org.joml.Vector3d;
 import org.joml.Vector3f;
 
 public class EntityType {
@@ -12,6 +15,9 @@ public class EntityType {
     public boolean vulnerable = false;
     public EntityType() {}
     public EntityType(String name) {this.id = EntityTypes.entityTypeMap.size(); this.name = name;}
+    public Entity createEntity(Vector3d pos, Matrix4f matrix, float scaleOffset) {
+        return new Entity(this, pos, matrix, scaleOffset);
+    }
     public EntityType atlasOffset(int x, int y) {
         atlasOffset = new Vector2i(x, y);
         return this;

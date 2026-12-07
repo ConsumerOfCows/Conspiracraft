@@ -8,14 +8,14 @@ import org.conspiracraft.blocks.Material;
 import org.conspiracraft.blocks.Materials;
 import org.conspiracraft.blocks.types.BlockTypes;
 import org.conspiracraft.effects.Particle;
+import org.conspiracraft.entities.types.EntityType;
+import org.conspiracraft.entities.types.EntityTypes;
 import org.conspiracraft.graphics.textures.Textures;
-import org.conspiracraft.gui.GUI;
 import org.conspiracraft.physics.AABB;
 import org.conspiracraft.utils.Utils;
 import org.joml.*;
 
 import java.lang.Math;
-import java.nio.IntBuffer;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.conspiracraft.graphics.Renderer.*;
@@ -23,7 +23,7 @@ import static org.conspiracraft.graphics.Renderer.warpOffset;
 import static org.conspiracraft.world.World.*;
 
 public class Entity {
-    public static int dataLength = 20; //excludes this int
+    public static int dataLength = 26; //excludes this int
     public EntityType type;
     public Matrix4f matrix;
     public Vector3d pos;
@@ -58,15 +58,16 @@ public class Entity {
 
     public boolean hostile() {return EntityTags.hostile.tagged.contains(type.id);}
     public boolean playerCollidesWith() {return true;}
-    public static Entity load(IntBuffer data) {
-        EntityType entityType = EntityTypes.entityTypeMap.get(data.get());
+    public static Entity load(int i, int[] data) {
+        EntityType entityType = EntityTypes.entityTypeMap.get(data[i++]);
+        Vector3d pos = new Vector3d(data[i++]+(0.000000001d*data[i++]), data[i++]+(0.000000001d*data[i++]), data[i++]+(0.000000001d*data[i++]));
         float[] matrixData = new float[16];
         for (int cI = 0; cI < 16; cI++) {
-            matrixData[cI] = data.get()/1000f;
+            matrixData[cI] = data[i++]/1000f;
         }
         Matrix4f newMatrix = new Matrix4f().set(matrixData);
-        Entity entity = new Entity(entityType, new Vector3d(), newMatrix, Float.MAX_VALUE); //needs to load pos
-        entity.vel.set(data.get(), data.get(), data.get()).div(1000);
+        Entity entity = entityType.createEntity(pos, newMatrix, Float.MAX_VALUE);
+        entity.vel.set(data[i++], data[i++], data[i++]).div(1000);
         return entity;
     }
     public int[] getData() { //needs to save pos
@@ -74,6 +75,12 @@ public class Entity {
         int offset = 0;
         data[offset++] = dataLength;
         data[offset++] = EntityTypes.getId(type);
+        data[offset++] = (int)pos.x();
+        data[offset++] = (int)((pos.x()%1)*1000000000);
+        data[offset++] = (int)pos.y();
+        data[offset++] = (int)((pos.y()%1)*1000000000);
+        data[offset++] = (int)pos.z();
+        data[offset++] = (int)((pos.z()%1)*1000000000);
         float[] matrixData = new float[16];
         matrix.get(matrixData);
         for (int cI = 0; cI < 16; cI++) {

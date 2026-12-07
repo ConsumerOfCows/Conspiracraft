@@ -3,7 +3,7 @@ package org.conspiracraft.items.types;
 import org.conspiracraft.audio.AudioController;
 import org.conspiracraft.audio.Sounds;
 import org.conspiracraft.audio.Source;
-import org.conspiracraft.entities.EntityTypes;
+import org.conspiracraft.entities.types.EntityTypes;
 import org.conspiracraft.entities.FireballEntity;
 import org.conspiracraft.items.Item;
 import org.conspiracraft.items.ItemUseResult;

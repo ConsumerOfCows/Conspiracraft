@@ -1,5 +1,7 @@
-package org.conspiracraft.entities;
+package org.conspiracraft.entities.types;
 
+import org.conspiracraft.entities.EntityTag;
+import org.conspiracraft.entities.EntityTags;
 import org.conspiracraft.graphics.buffers.Buffer;
 import org.conspiracraft.graphics.textures.ImageHelper;
 import org.conspiracraft.graphics.textures.Textures;
@@ -8,31 +10,18 @@ import org.lwjgl.system.MemoryStack;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
+import static org.conspiracraft.entities.types.EntityTypes.entityTypeMap;
 import static org.lwjgl.system.MemoryUtil.*;
 import static org.lwjgl.vulkan.VK10.*;
 
 public class ComplexEntityTypes {
     public static int entityTexWidth = 24;
     public static int entityTexHeight = 72;
-    public static Map<Integer, ComplexEntityType> entityTypeMap = new HashMap<>(Map.of());
-
-    public static int getId(EntityType type) {
-        int id = 0;
-        for (EntityType mapBlocKType : entityTypeMap.values()) {
-            if (mapBlocKType.equals(type)) {
-                return id;
-            }
-            id++;
-        }
-        return 0;
-    }
 
     public static ComplexEntityType
-            ZOMBIE = create(List.of(EntityTags.hostile), (ComplexEntityType) new ComplexEntityType("mob/texture/zombie").setScale(0.8f, 1.95f, 0.8f).vulnerable());
+            ZOMBIE = create(List.of(EntityTags.hostile), (ZombieEntityType) new ZombieEntityType("mob/texture/zombie").setScale(0.8f, 1.95f, 0.8f).vulnerable());
 
     private static ComplexEntityType create(ComplexEntityType type) {
         entityTypeMap.put(entityTypeMap.size(), type);
@@ -52,18 +41,20 @@ public class ComplexEntityTypes {
         int xOffset = 0;
         int yOffset = 0;
         for (EntityType entityType : entityTypeMap.values()) {
-            ByteBuffer entityBuf = Utils.imageToBuffer(Utils.loadImage("entity/"+entityType.name));
-            for (long row = 0; row < entityTexHeight; row++) {
-                memCopy(memAddress(entityBuf) + row * entityTexWidth * 4L,
-                        stagingBuffer.pointer.get(0) + (((yOffset + row) * Textures.complexEntities.width + xOffset) * 4L),
-                        entityTexWidth * 4L);
-            }
-            memFree(entityBuf);
-            entityType.atlasOffset(xOffset, yOffset);
-            xOffset += entityTexWidth;
-            if (xOffset + entityTexWidth > Textures.complexEntities.width) {
-                xOffset = 0;
-                yOffset += entityTexHeight;
+            if (entityType instanceof ComplexEntityType) {
+                ByteBuffer entityBuf = Utils.imageToBuffer(Utils.loadImage("entity/" + entityType.name));
+                for (long row = 0; row < entityTexHeight; row++) {
+                    memCopy(memAddress(entityBuf) + row * entityTexWidth * 4L,
+                            stagingBuffer.pointer.get(0) + (((yOffset + row) * Textures.complexEntities.width + xOffset) * 4L),
+                            entityTexWidth * 4L);
+                }
+                memFree(entityBuf);
+                entityType.atlasOffset(xOffset, yOffset);
+                xOffset += entityTexWidth;
+                if (xOffset + entityTexWidth > Textures.complexEntities.width) {
+                    xOffset = 0;
+                    yOffset += entityTexHeight;
+                }
             }
         }
         ImageHelper.fillImage(stack, Textures.complexEntities, stagingBuffer);
