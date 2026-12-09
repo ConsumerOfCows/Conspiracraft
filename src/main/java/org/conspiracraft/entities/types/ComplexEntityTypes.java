@@ -21,7 +21,8 @@ public class ComplexEntityTypes {
     public static int entityTexHeight = 72;
 
     public static ComplexEntityType
-            ZOMBIE = create(List.of(EntityTags.hostile), (ZombieEntityType) new ZombieEntityType("mob/texture/zombie").setScale(0.8f, 1.95f, 0.8f).vulnerable());
+            ZOMBIE = create(List.of(EntityTags.hostile), (ZombieEntityType) new ZombieEntityType("mob/texture/zombie").setScale(0.8f, 1.95f, 0.8f).vulnerable()),
+            FROG = create((ComplexEntityType) new FrogEntityType("animal/texture/frog").setScale(0.625f, 0.625f, 0.625f).vulnerable());
 
     private static ComplexEntityType create(ComplexEntityType type) {
         entityTypeMap.put(entityTypeMap.size(), type);
@@ -34,10 +35,12 @@ public class ComplexEntityTypes {
         entityTypeMap.put(entityTypeMap.size(), type);
         return type;
     }
+    public static Buffer stagingBuffer;
     public static void fillTexture(MemoryStack stack) throws IOException {
         int texSize = Textures.complexEntities.width*Textures.complexEntities.height;
-        Buffer stagingBuffer = new Buffer(stack, texSize*4, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, true);
-
+        if (stagingBuffer == null) {
+            stagingBuffer = new Buffer(stack, texSize * 4, VK_BUFFER_USAGE_TRANSFER_SRC_BIT, VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT, true);
+        }
         int xOffset = 0;
         int yOffset = 0;
         for (EntityType entityType : entityTypeMap.values()) {

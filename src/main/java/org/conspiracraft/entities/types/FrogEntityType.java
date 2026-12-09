@@ -5,7 +5,7 @@ import org.conspiracraft.entities.FrogEntity;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
 
-public class FrogEntityType extends EntityType {
+public class FrogEntityType extends ComplexEntityType {
     public FrogEntityType(String name) {
         super(name);
     }

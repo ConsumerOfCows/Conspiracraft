@@ -41,8 +41,7 @@ public class EntityTypes {
             CRACKED = create(new CracksEntityType("misc/texture/cracked")),
             VERY_CRACKED = create(new CracksEntityType("misc/texture/very_cracked")),
             COMPLETELY_CRACKED = create(new CracksEntityType("misc/texture/completely_cracked")),
-            ROPE = create(new EntityType("misc/texture/rope")),
-            FROG = create(new FrogEntityType("animal/texture/frog").vulnerable());
+            ROPE = create(new EntityType("misc/texture/rope"));
 
     private static EntityType create(EntityType type) {
         entityTypeMap.put(entityTypeMap.size(), type);

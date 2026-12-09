@@ -1,5 +1,7 @@
 package org.conspiracraft.player;
 
+import org.conspiracraft.entities.Entity;
+import org.conspiracraft.entities.FrogEntity;
 import org.conspiracraft.entities.types.ComplexEntityTypes;
 import org.conspiracraft.entities.ZombieEntity;
 import org.conspiracraft.gui.GUI;
@@ -129,7 +131,7 @@ public class InputHandler {
                             entitiesAddQueue.removeLast();
                         }
                     } else if (keyRelease(SDL_SCANCODE_V)) {
-                        ZombieEntity entity = new ZombieEntity(ComplexEntityTypes.ZOMBIE, //new AnimalEntity(Math.random() > 0.5f ? EntityTypes.SHEEP : EntityTypes.COW,
+                        Entity entity = ComplexEntityTypes.FROG.createEntity(
                                 new Vector3d(player.pos).add(0, player.eyeHeight, 0),
                                 new Matrix4f().rotateXYZ(r, r, 0),//.scale(0.8f, 1.95f, 0.8f),
                                 (float)(Math.random()*-0.1f));
@@ -137,7 +139,7 @@ public class InputHandler {
                         entitiesAddQueue.addLast(entity);
                     }
                     if (keyRelease(SDL_SCANCODE_T)) {
-                        Renderer.reloadAtlas = true;
+                        Renderer.reloadTextures = true;
                     }
                     if (keyRelease(SDL_SCANCODE_C)) {
                         player.creative = !player.creative;

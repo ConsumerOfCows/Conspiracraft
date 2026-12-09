@@ -21,6 +21,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import static org.conspiracraft.graphics.Renderer.*;
 import static org.conspiracraft.graphics.Renderer.warpOffset;
 import static org.conspiracraft.world.World.*;
+import static org.lwjgl.vulkan.EXTExtendedDynamicState3.vkCmdSetPolygonModeEXT;
+import static org.lwjgl.vulkan.VK10.VK_POLYGON_MODE_FILL;
+import static org.lwjgl.vulkan.VK10.VK_POLYGON_MODE_LINE;
 
 public class Entity {
     public static int dataLength = 26; //excludes this int
@@ -104,7 +107,8 @@ public class Entity {
     }
     public void baseTickEnd(Vector3f scale, Matrix4f newMatrix) {
         if (newMatrix.isFinite()) {matrix.set(newMatrix);}
-        pos.set(aabb.xMin+(scale.x()*0.5f), aabb.yMin+(scale.y()*0.5f), aabb.zMin+(scale.z()*0.5f));
+        Vector3f scaledScale = new Vector3f(scale).mul(type.getScale());
+        pos.set(aabb.xMin+(scaledScale.x()*0.5f), aabb.yMin+(scaledScale.y()*0.5f), aabb.zMin+(scaledScale.z()*0.5f));
         dynamicSpeedOld = dynamicSpeed;
         dynamicSpeed = (float) Math.clamp((vel.length() - 0.1f) * 4, 0, 1);
     }
@@ -157,12 +161,14 @@ public class Entity {
     public static final AtomicBoolean showDebug = new AtomicBoolean(false);
     public void drawDebug() {
         if (showDebug.get()) {
+            vkCmdSetPolygonModeEXT(currentCmdBuffer, VK_POLYGON_MODE_LINE);
             pushUBO.updateTex(null);
             Matrix4f interpolatedMatrix = new Matrix4f();
             Vector3d interpolatedPos = new Vector3d(aabb.xMin, aabb.yMin, aabb.zMin);
             interpolatedMatrix.setTranslation((float) (interpolatedPos.x() - warpOffset.x()), (float) (interpolatedPos.y() - warpOffset.y()), (float) (interpolatedPos.z() - warpOffset.z()));
             interpolatedMatrix.scale((float) (aabb.xMax - aabb.xMin), (float) (aabb.yMax - aabb.yMin), (float) (aabb.zMax - aabb.zMin));
             drawCubeUncentered(interpolatedMatrix, new Vector4f(0.95f, 0.95f, 0.95f, 1.f));
+            vkCmdSetPolygonModeEXT(currentCmdBuffer, VK_POLYGON_MODE_FILL);
         }
     }
     public Vector4f getColor() {
