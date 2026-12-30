@@ -1,10 +1,13 @@
 package org.conspiracraft.items.types;
 
 import org.conspiracraft.audio.*;
+import org.conspiracraft.blocks.types.BlockType;
+import org.conspiracraft.blocks.types.BlockTypes;
 import org.conspiracraft.items.FoodItem;
 import org.conspiracraft.items.Item;
 import org.conspiracraft.items.ItemUseResult;
 import org.conspiracraft.physics.DDAResult;
+import org.conspiracraft.world.World;
 import org.joml.Vector3f;
 
 import static org.conspiracraft.Main.player;
@@ -37,6 +40,15 @@ public class FoodItemType extends ItemType {
             }
             return new ItemUseResult((int) (400+(Math.random()*100)), foodItem, 0.f);
         } else {
+            if (blockToPlace >> 16 > 0 && player.inputHandler.rightButtonPressed && dda.hitAnything) {
+                int block = World.getBlock(dda.prevHit);
+                BlockType blockType = BlockTypes.blockTypes[block >> 16];
+                if (blockType.blockProperties.isFluidReplaceable) {
+                    World.setBlock(dda.prevHit.x(), dda.prevHit.y(), dda.prevHit.z(), blockToPlace >> 16, blockToPlace & 0xFFFF);
+                    if (!player.creative) {item.amount--;}
+                    return new ItemUseResult(1, item, 1.f);
+                }
+            }
             return new ItemUseResult(0, item, 0.f);
         }
     }
