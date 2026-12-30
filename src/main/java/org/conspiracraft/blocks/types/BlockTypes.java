@@ -313,7 +313,9 @@ public class BlockTypes {
                     new BlockProperties().hasSlab())),
             BASALT_BRICKS = create(List.of(BlockTags.pickEfficient, BlockTags.rocks, BlockTags.blunt), new BlockType("misc/model/cube", Map.of(Utils.packColor(255), Materials.BASALT_BRICKS),
                     new BlockProperties().hasSlab())),
-            ICE_BRICKS = create(List.of(BlockTags.pickEfficient, BlockTags.blunt), new BlockType("misc/model/cube", Map.of(Utils.packColor(255), Materials.ICE_BRICKS), ICE.blockProperties.copy().blocksLight(true)));
+            ICE_BRICKS = create(List.of(BlockTags.pickEfficient, BlockTags.blunt), new BlockType("misc/model/cube", Map.of(Utils.packColor(255), Materials.ICE_BRICKS), ICE.blockProperties.copy().blocksLight(true))),
+            APPLE = create(List.of(BlockTags.hatchetEfficient, BlockTags.leaves), new LeafBlockType("tree/model/apple", Map.of(Utils.packColor(255), Materials.OAK_LOG, Utils.packColor(255, 0, 0, 255), Materials.APPLE),
+                    OAK_LEAVES.blockProperties));;
 
     private static BlockType create(List<BlockTag> tags, BlockType type) {
         for (BlockTag tag : tags) {

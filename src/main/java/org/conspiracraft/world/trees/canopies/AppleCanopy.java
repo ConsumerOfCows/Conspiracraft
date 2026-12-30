@@ -36,6 +36,11 @@ public class AppleCanopy extends Canopy {
                             addToMap(blocks, LongPos.pack(lX, lY+1, lZ), blockType, blockSubType);
                         } else if (chance < 0.4f) {
                             addToMap(blocks, LongPos.pack(lX, lY-1, lZ), blockType, blockSubType);
+                            if (chance < 0.07f) {
+                                addToMap(blocks, LongPos.pack(lX, lY-2, lZ), BlockTypes.APPLE.id, 0);
+                            }
+                        } else if (chance < 0.5f) {
+                            addToMap(blocks, LongPos.pack(lX, lY-1, lZ), BlockTypes.APPLE.id, 0);
                         }
                     }
                 }
