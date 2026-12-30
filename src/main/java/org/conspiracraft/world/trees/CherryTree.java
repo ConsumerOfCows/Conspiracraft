@@ -3,7 +3,7 @@ package org.conspiracraft.world.trees;
 import kotlin.Pair;
 import org.conspiracraft.world.Bounds;
 import org.conspiracraft.world.LongPos;
-import org.conspiracraft.world.trees.canopies.BlobDrippyCanopy;
+import org.conspiracraft.world.trees.canopies.CherryCanopy;
 import org.conspiracraft.world.trees.trunks.ArchingTrunk;
 
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
@@ -21,7 +21,7 @@ public class CherryTree {
         if (TreeHelper.collides(generatedTrunk.getFirst(), bounds, minCollisionY, false)) {return false;}
         Long2IntOpenHashMap blocks = new Long2IntOpenHashMap(radius*maxHeight*radius);
         for (long canopyPos : generatedTrunk.getSecond()) {
-            BlobDrippyCanopy.generateCanopy(random, blocks, LongPos.x(canopyPos), LongPos.y(canopyPos), LongPos.z(canopyPos), leafType, leafSubType, radius, LongPos.y(canopyPos) - y, 4);
+            CherryCanopy.generateCanopy(random, blocks, LongPos.x(canopyPos), LongPos.y(canopyPos), LongPos.z(canopyPos), leafType, leafSubType, radius, LongPos.y(canopyPos) - y, 4);
         }
         blocks.trim();
         if (TreeHelper.collides(blocks, bounds, minCollisionY, false)) {return false;}

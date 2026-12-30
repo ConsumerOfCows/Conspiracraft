@@ -636,7 +636,7 @@ public class Earth extends WorldType {
                                         int radius = rand.nextInt(9, 12);
                                         int count = rand.nextInt(2, 3);
                                         if (CherryTree.generate(rand, bounds, x, surface + 1, z, maxHeight, radius, BlockTypes.CHERRY_LOG.id, 0, BlockTypes.CHERRY_LEAVES.id, 0, count, 4, 2.f)) {
-                                            Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (25 + (10*rand.nextFloat())), 2, new int[]{BlockTypes.GRASS.id});
+                                            Disc.generate(bounds, x, surface, z, BlockTypes.MUD.id, 0, (int) (25 + (10*rand.nextFloat())), 2, new int[]{BlockTypes.GRASS.id});
                                         }
                                     } else if (foliageChance < 0.0022f) {
                                         int maxHeight = rand.nextInt(8, 11);
@@ -680,14 +680,8 @@ public class Earth extends WorldType {
                                             Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (2 + rand.nextFloat()), 2, new int[]{BlockTypes.GRASS.id});
                                         }
                                     } else if (foliageChance < foliageNoise * 0.0015f * vegetationNoise) {
-//                                        int maxHeight = rand.nextInt(4, 10);
-//                                        int radius = rand.nextInt(6, 8);
-//                                        if (SmallOakTree.generate(rand, bounds, x, surface + 1, z, maxHeight, radius, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0)) {
-//                                            Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (2 + rand.nextFloat()), 2, new int[]{BlockTypes.GRASS.id});
-//                                        }
                                         int maxHeight = rand.nextInt(12, 16);
-                                        int count = rand.nextInt(2, 3);
-                                        if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0, count, 4, 2.f)) {
+                                        if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0)) {
                                             Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (25 + (10*rand.nextFloat())), 2, new int[]{BlockTypes.GRASS.id});
                                         }
                                     } else if (foliageChance < Math.max(0.001f, foliageNoise * 0.006f * vegetationNoise)) {
@@ -729,15 +723,14 @@ public class Earth extends WorldType {
                                     }
                                 } else if (biome == Biomes.TEMPERATE_WOODS.id()) {
                                     if (foliageChance > 0.9998f) {
-//                                        int maxHeight = rand.nextInt(10, 13);
-//                                        int radius = rand.nextInt(9, 12);
-//                                        if (SmallOakTree.generate(rand, bounds, x, surface + 1, z, maxHeight, radius, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0)) {
-//                                            Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (10 + (10*rand.nextFloat())), 2, new int[]{BlockTypes.GRASS.id});
-//                                        }
                                         int maxHeight = rand.nextInt(12, 16);
-                                        int count = rand.nextInt(2, 3);
-                                        if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0, count, 4, 2.f)) {
+                                        if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0)) {
                                             Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (25 + (10*rand.nextFloat())), 2, new int[]{BlockTypes.GRASS.id});
+                                        }
+                                    } else if (foliageChance > 0.998f) {
+                                        int maxHeight = rand.nextInt(4, 7);
+                                        if (OrangeTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.WILLOW_LOG.id, 0, BlockTypes.WILLOW_LEAVES.id, 0)) {
+                                            Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (2 + (2*rand.nextFloat())), 1, new int[]{BlockTypes.GRASS.id});
                                         }
                                     } else if (foliageChance < Math.max(0.001f, foliageNoise * 0.001f * vegetationNoise)) {
                                         float variant = rand.nextFloat();
@@ -773,8 +766,7 @@ public class Earth extends WorldType {
 //                                            Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (2 + rand.nextFloat()), 2, new int[]{BlockTypes.GRASS.id});
 //                                        }
                                         int maxHeight = rand.nextInt(12, 16);
-                                        int count = rand.nextInt(2, 3);
-                                        if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0, count, 4, 2.f)) {
+                                        if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0)) {
                                             Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (25 + (10*rand.nextFloat())), 2, new int[]{BlockTypes.GRASS.id});
                                         }
                                     } else if (foliageChance > 0.9942f) {
@@ -787,8 +779,7 @@ public class Earth extends WorldType {
                                 } else if (biome == Biomes.TEMPERATE_FOREST.id()) {
                                     if (foliageChance > 0.998f) {
                                         int maxHeight = rand.nextInt(12, 16);
-                                        int count = rand.nextInt(2, 3);
-                                        if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0, count, 4, 2.f)) {
+                                        if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0)) {
                                             Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (25 + (10*rand.nextFloat())), 2, new int[]{BlockTypes.GRASS.id});
                                         }
                                     } else if (foliageChance > 0.996f) {
@@ -839,14 +830,8 @@ public class Earth extends WorldType {
                                                 Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (2 + rand.nextFloat()), 2, new int[]{BlockTypes.GRASS.id});
                                             }
                                         } else {
-//                                            int maxHeight = rand.nextInt(4, 10);
-//                                            int radius = rand.nextInt(6, 8);
-//                                            if (SmallOakTree.generate(rand, bounds, x, surface + 1, z, maxHeight, radius, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0)) {
-//                                                Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (2 + rand.nextFloat()), 2, new int[]{BlockTypes.GRASS.id});
-//                                            }
                                             int maxHeight = rand.nextInt(12, 16);
-                                            int count = rand.nextInt(2, 3);
-                                            if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0, count, 4, 2.f)) {
+                                            if (AppleTree.generate(rand, bounds, x, surface + 1, z, maxHeight, BlockTypes.OAK_LOG.id, 0, BlockTypes.OAK_LEAVES.id, 0)) {
                                                 Disc.generate(bounds, x, surface, z, BlockTypes.PODZOL.id, 0, (int) (25 + (10*rand.nextFloat())), 2, new int[]{BlockTypes.GRASS.id});
                                             }
                                         }

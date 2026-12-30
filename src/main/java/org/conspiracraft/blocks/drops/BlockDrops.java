@@ -60,10 +60,12 @@ public class BlockDrops {
             Map.entry(BlockTypes.REDWOOD_PLANK, LootTables.REDWOOD_PLANK),
             Map.entry(BlockTypes.SPRUCE_LEAVES, LootTables.LEAVES), Map.entry(BlockTypes.REDWOOD_LEAVES, LootTables.LEAVES),
             Map.entry(BlockTypes.OAK_LEAVES, LootTables.LEAVES), Map.entry(BlockTypes.BIRCH_LEAVES, LootTables.LEAVES), Map.entry(BlockTypes.WILLOW_LEAVES, LootTables.LEAVES),
-            Map.entry(BlockTypes.PALM_LEAVES, LootTables.ORANGE_LEAVES), Map.entry(BlockTypes.MAHOGANY_LEAVES, LootTables.ORANGE_LEAVES), Map.entry(BlockTypes.ACACIA_LEAVES, LootTables.ORANGE_LEAVES),
-            Map.entry(BlockTypes.CHERRY_LEAVES, LootTables.CHERRY_LEAVES),
+            Map.entry(BlockTypes.PALM_LEAVES, LootTables.LEAVES), Map.entry(BlockTypes.MAHOGANY_LEAVES, LootTables.LEAVES), Map.entry(BlockTypes.ACACIA_LEAVES, LootTables.LEAVES),
+            Map.entry(BlockTypes.CHERRY_LEAVES, LootTables.LEAVES),
             Map.entry(BlockTypes.DEAD_LEAVES, LootTables.LEAVES),
-            Map.entry(BlockTypes.APPLE, LootTables.APPLE)
+            Map.entry(BlockTypes.APPLE, LootTables.APPLE),
+            Map.entry(BlockTypes.ORANGE, LootTables.ORANGE),
+            Map.entry(BlockTypes.CHERRY, LootTables.CHERRY)
     );
 
     public static ArrayList<Item> getDrops(int block) {

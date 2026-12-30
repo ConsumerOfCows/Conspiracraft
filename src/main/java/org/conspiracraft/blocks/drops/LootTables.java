@@ -60,10 +60,6 @@ public class LootTables {
             REDWOOD_PLANK = Map.of(new Pair[]{new Pair<>(1.f, 1)}, ItemTypes.REDWOOD_PLANK.createItem()),
             LEAVES = Map.of(new Pair[]{new Pair<>(0.05f, 2), new Pair<>(0.2f, 1)}, ItemTypes.STICK.createItem()),
             APPLE = Map.of(new Pair[]{new Pair<>(1.f, 1)}, ItemTypes.APPLE.createItem()),
-            ORANGE_LEAVES = Map.of(
-                    new Pair[]{new Pair<>(0.05f, 2), new Pair<>(0.2f, 1)}, ItemTypes.STICK.createItem(),
-                    new Pair[]{new Pair<>(0.01f, 2), new Pair<>(0.04f, 1)}, ItemTypes.ORANGE.createItem()),
-            CHERRY_LEAVES = Map.of(
-                    new Pair[]{new Pair<>(0.05f, 2), new Pair<>(0.2f, 1)}, ItemTypes.STICK.createItem(),
-                    new Pair[]{new Pair<>(0.02f, 2), new Pair<>(0.06f, 1)}, ItemTypes.CHERRY.createItem());
+            ORANGE = Map.of(new Pair[]{new Pair<>(1.f, 1)}, ItemTypes.ORANGE.createItem()),
+            CHERRY = Map.of(new Pair[]{new Pair<>(1.f, 1)}, ItemTypes.CHERRY.createItem());
 }

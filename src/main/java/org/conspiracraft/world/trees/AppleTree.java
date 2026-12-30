@@ -11,10 +11,10 @@ import java.util.Random;
 import java.util.Set;
 
 public class AppleTree {
-    public static boolean generate(Random random, Bounds bounds, int x, int y, int z, int maxHeight, int logType, int logSubType, int leafType, int leafSubType, int count, int minBranchHeight, float bendMul) {
-        return generate(random, bounds, x, y, z, maxHeight, logType, logSubType, leafType, leafSubType, count, minBranchHeight, bendMul, false);
+    public static boolean generate(Random random, Bounds bounds, int x, int y, int z, int maxHeight, int logType, int logSubType, int leafType, int leafSubType) {
+        return generate(random, bounds, x, y, z, maxHeight, logType, logSubType, leafType, leafSubType, false);
     }
-    public static boolean generate(Random random, Bounds bounds, int x, int y, int z, int maxHeight, int logType, int logSubType, int leafType, int leafSubType, int count, int minBranchHeight, float bendMul, boolean ignoreCollision) {
+    public static boolean generate(Random random, Bounds bounds, int x, int y, int z, int maxHeight, int logType, int logSubType, int leafType, int leafSubType, boolean ignoreCollision) {
         int minCollisionY = y+5;
         Pair<Long2IntOpenHashMap, Set<Long>> generatedTrunk = StraightTrunk.generateTrunk(x, y, z, maxHeight, logType, logSubType);
         generatedTrunk.getFirst().trim();

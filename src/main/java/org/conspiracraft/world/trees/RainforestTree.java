@@ -3,7 +3,7 @@ package org.conspiracraft.world.trees;
 import kotlin.Pair;
 import org.conspiracraft.world.Bounds;
 import org.conspiracraft.world.LongPos;
-import org.conspiracraft.world.trees.canopies.DroopingCanopy;
+import org.conspiracraft.world.trees.canopies.SkyfruitDroopingCanopy;
 import org.conspiracraft.world.trees.trunks.ThickTrunk;
 import org.joml.Vector3i;
 
@@ -23,7 +23,7 @@ public class RainforestTree {
             if (LongPos.y(canopyPos) < y+maxHeight) {
                 eLeavesHeight /= 2;
             }
-            DroopingCanopy.generateCanopy(random, blocks, LongPos.x(canopyPos), LongPos.y(canopyPos), LongPos.z(canopyPos), leafType, leafSubType, LongPos.y(canopyPos)-y, new Vector3i(LongPos.x(canopyPos), LongPos.y(canopyPos), LongPos.z(canopyPos)), eLeavesHeight, radius, 1.f);
+            SkyfruitDroopingCanopy.generateCanopy(random, blocks, LongPos.x(canopyPos), LongPos.y(canopyPos), LongPos.z(canopyPos), leafType, leafSubType, LongPos.y(canopyPos)-y, new Vector3i(LongPos.x(canopyPos), LongPos.y(canopyPos), LongPos.z(canopyPos)), eLeavesHeight, radius, 1.f);
         }
         blocks.trim();
         if (TreeHelper.collides(blocks, bounds, minCollisionY, false)) {return false;}
