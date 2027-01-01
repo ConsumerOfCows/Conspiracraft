@@ -54,7 +54,6 @@ public class HandManager {
     public static DDAResult ddaResult = null;
     public static void useHands(Window window) {
         Item selectedItem = player.inv.getSelectedItem(true);
-        ddaResult = PhysicsHelper.dda(player.getCameraTranslationGlobal(), new Vector3d(player.camera.getForward()), 1000);
         if (ddaResult != null && ddaResult.hitAnything) {
             player.selectedBlock.set(ddaResult.hit.x(), ddaResult.hit.y(), ddaResult.hit.z());
             player.prevSelectedBlock.set(ddaResult.prevHit.x(), ddaResult.prevHit.y(), ddaResult.prevHit.z());
@@ -122,6 +121,7 @@ public class HandManager {
 
     public static final SFX[] swingSFXs = new SFX[]{Sounds.SWING, Sounds.SWING2, Sounds.SWING3};
     public static void tick() {
+        ddaResult = PhysicsHelper.dda(player.getCameraTranslationGlobal(), new Vector3d(player.camera.getForward()), 1000);
         swingSource.setPos(player.pos.x(), player.pos.y()+player.eyeHeight, player.pos.z());
         //swingSource.setVel(player.vel);
         Item selectedItem = player.inv.getSelectedItem(true);

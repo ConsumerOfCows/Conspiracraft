@@ -2,6 +2,7 @@ package org.conspiracraft.rooms;
 
 import it.unimi.dsi.fastutil.bytes.ByteArrayList;
 import org.conspiracraft.items.types.ItemType;
+import org.joml.Vector3d;
 import org.joml.Vector3f;
 import org.joml.Vector3i;
 import org.conspiracraft.blocks.types.BlockTypes;
@@ -31,7 +32,7 @@ public class Rooms {
             boolean sealed = true;
             boolean matchesGlobal = true;
             Cell globalCell = World.worldType.getGlobalAtmo();
-            for (int xyz : room.cells.keySet()) {
+            for (long xyz : room.cells.keySet()) {
                 Cell cell = room.cells.get(xyz);
                 Vector3i pos = unpackCellPos(xyz);
 
@@ -79,7 +80,7 @@ public class Rooms {
                     Cell nCell = room.cells.get(packCellPos(nPos.x(), nPos.y(), nPos.z()));
                     if (nCell == null) {
                         nCell = new Cell(globalCell);
-                        if (!BlockTypes.blockTypes[World.getBlockTypeUnchecked(nPos.x(), nPos.y(), nPos.z())].permeable()) {
+                        if (!BlockTypes.blockTypes[World.getBlock(nPos.x(), nPos.y(), nPos.z()) >> 16].permeable()) {
                             flowMoles = false;
                             flowAnything = false;//disables global temperature exchange through walls when uncommented
                         } else {
@@ -185,7 +186,7 @@ public class Rooms {
     public static void inject(Vector3i pos, Molecule molecule, long energy) {
         Room room = generateRoomIfNeeded(pos);
         if (room != null) {
-            int xyz = packCellPos(pos);
+            long xyz = packCellPos(pos);
             Cell cell = room.cells.get(xyz);
             Molecule exists = null;
             for (Molecule cellMolecule : cell.molecules) {
@@ -208,7 +209,7 @@ public class Rooms {
     public static void mulEnergy(Vector3i pos, int energyMul) {
         Room room = generateRoomIfNeeded(pos);
         if (room != null) {
-            int xyz = packCellPos(pos);
+            long xyz = packCellPos(pos);
             Cell cell = room.cells.get(xyz);
             cell.energy *= energyMul;
             if (cell.energy < 0) {
@@ -219,12 +220,12 @@ public class Rooms {
     public static void removeCell(Vector3i pos) {
         Room room = getRoom(pos);
         if (room != null) {
-            int xyz = packCellPos(pos);
+            long xyz = packCellPos(pos);
             room.cells.remove(xyz);
         }
     }
 
-    public static Room getRoom(int ogxyz) {
+    public static Room getRoom(long ogxyz) {
         for (Room room : rooms) {
             if (room.cells.keySet().contains(ogxyz)) {
                 return room;
@@ -234,6 +235,9 @@ public class Rooms {
     }
     public static Room getRoom(Vector3i pos) {
         return getRoom(packCellPos(pos.x(), pos.y(), pos.z()));
+    }
+    public static Room getRoom(Vector3d pos) {
+        return getRoom(packCellPos((int) pos.x(), (int) pos.y(), (int) pos.z()));
     }
 
     public static void detectRooms(int x, int y, int z) {
@@ -249,7 +253,6 @@ public class Rooms {
         min = new Vector3i(x-maxSize, y-maxSize, z-maxSize);
         min.max(new Vector3i(1));
         max = new Vector3i(x+maxSize, y+maxSize, z+maxSize);
-        max.min(new Vector3i(World.size-2, World.height-2, World.size-2));
         currentScan = new Room();
         if (scanCells(x, y, z) && !currentScan.cells.isEmpty()) {
             mergeRooms(currentScan);
@@ -265,10 +268,10 @@ public class Rooms {
         boolean wasRoomHereAlready = false;
         List<Room> roomsToRemove = new ArrayList<>();
         for (Room room : rooms) {
-            for (int ogxyz : room.cells.keySet()) {
+            for (long ogxyz : room.cells.keySet()) {
                 if (mergedRoom.cells.containsKey(ogxyz)) {
                     wasRoomHereAlready = true;
-                    for (int xyz : room.cells.keySet()) {
+                    for (long xyz : room.cells.keySet()) {
                         Cell cell = room.cells.get(xyz);
                         Cell mergedCell = mergedRoom.cells.get(xyz);
                         if (mergedCell == null) {
@@ -295,7 +298,7 @@ public class Rooms {
                 }
             }
         }
-        for (Map.Entry<Integer, Cell> entry : mergedRoom.cells.entrySet()) {
+        for (Map.Entry<Long, Cell> entry : mergedRoom.cells.entrySet()) {
             if (entry.getValue() == null) {
                 entry.setValue(wasRoomHereAlready ? new Cell() : new Cell(World.worldType.getGlobalAtmo()));
             }
@@ -305,7 +308,7 @@ public class Rooms {
 
     public static boolean scanCells(int x, int y, int z) {
         if (x > min.x() && x < max.x() && y > min.y() && y < max.y() && z > min.z() && z < max.z()) {
-            int packed = packCellPos(x, y, z);
+            long packed = packCellPos(x, y, z);
             if (getCell(x, y, z, packed)) {
                 if (!scanCells(x+1, y, z)) {
                     return false;
@@ -331,22 +334,25 @@ public class Rooms {
             return false;
         }
     }
-    private static boolean getCell(int x, int y, int z, int packed) {
+    private static boolean getCell(int x, int y, int z, long packed) {
         if (!currentScan.cells.containsKey(packed)) {
-            if (BlockTypes.blockTypes[World.getBlockTypeUnchecked(x, y, z)].permeable()) {
+            if (BlockTypes.blockTypes[World.getBlock(x, y, z) >> 16].permeable()) {
                 currentScan.cells.put(packed, null);
                 return true;
             }
         }
         return false;
     }
-    public static int packCellPos(Vector3i pos) {
-        return (pos.x() << 20) | (pos.y() << 10) | pos.z();
+    public static long packCellPos(Vector3i pos) {
+        return ((long) pos.x() << 42) | ((long) pos.y() << 21) | pos.z();
     }
-    public static int packCellPos(int x, int y, int z) {
-        return (x << 20) | (y << 10) | z;
+    public static long packCellPos(Vector3d pos) {
+        return packCellPos((int) pos.x(), (int) pos.y(), (int) pos.z());
     }
-    public static Vector3i unpackCellPos(int xyz) {
-        return new Vector3i((xyz >> 20) & 0x3FF, (xyz >> 10) & 0x3FF, xyz & 0x3FF);
+    public static long packCellPos(int x, int y, int z) {
+        return ((long) x << 42) | ((long) y << 21) | z;
+    }
+    public static Vector3i unpackCellPos(long xyz) {
+        return new Vector3i((int) ((xyz >> 42) & 0x1FFFFF), (int) ((xyz >> 21) & 0x1FFFFF), (int) (xyz & 0x1FFFFF));
     }
 }

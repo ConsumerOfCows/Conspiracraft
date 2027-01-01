@@ -3,6 +3,8 @@ package org.conspiracraft.gui;
 import org.conspiracraft.Main;
 import org.conspiracraft.Settings;
 import org.conspiracraft.audio.AudioController;
+import org.conspiracraft.elements.Element;
+import org.conspiracraft.elements.Elements;
 import org.conspiracraft.graphics.Renderer;
 import org.conspiracraft.graphics.buffers.Buffer;
 import org.conspiracraft.graphics.textures.ImageHelper;
@@ -13,7 +15,12 @@ import org.conspiracraft.gui.menus.DebugMenu;
 import org.conspiracraft.gui.sliders.*;
 import org.conspiracraft.items.types.ItemTypes;
 import org.conspiracraft.player.InputHandler;
+import org.conspiracraft.rooms.Cell;
+import org.conspiracraft.rooms.Molecule;
+import org.conspiracraft.rooms.Room;
+import org.conspiracraft.rooms.Rooms;
 import org.conspiracraft.utils.Utils;
+import org.conspiracraft.world.World;
 import org.joml.*;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.util.vma.VmaStatistics;
@@ -301,6 +308,21 @@ public class GUI {
             vmaGetVirtualBlockStatistics(Renderer.lights.get(0), stats);
             drawText(false, 0, 1, -0.5f-pauseOff, -1.34f - (charHeight*2.33f), ("Lights VRAM: " + formatBytes(stats.allocationBytes())).toCharArray(), 3);
             stats.free();
+
+            Room room = Rooms.getRoom(Main.player.pos);
+            Cell cell = new Cell(World.worldType.getGlobalAtmo());
+            if (room != null) {
+                long xyz = Rooms.packCellPos(Main.player.pos);
+                cell = room.cells.get(xyz);
+            }
+            double temperature = cell.getTemperature();
+            drawText(false, 0, 1, -0.5f-pauseOff, -1.34f - (charHeight*2.66f), ("Pressure:" + String.format("%.2f", cell.getPressure() / 10000000.f) + "kPa Temperature:" + String.format("%.2f", temperature) + "K" + " Energy:" + cell.energy).toCharArray(), 3); //258
+            int i = 0;
+            for (Molecule molecule : cell.molecules) {
+                Element element = Elements.elementMap.get(molecule.element);
+                String str = element.name + ":" + molecule.amount;
+                drawText(false, 0, 1, -0.5f-pauseOff, -1.34f - (charHeight*3.f), str.toCharArray(), 3);
+            }
         }
     }
     private static final long KB = 1024L;

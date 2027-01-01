@@ -4,6 +4,7 @@ import org.conspiracraft.audio.AudioController;
 import org.conspiracraft.gui.Languages;
 import org.conspiracraft.player.Player;
 import org.conspiracraft.graphics.Renderer;
+import org.conspiracraft.rooms.Rooms;
 import org.conspiracraft.utils.Utils;
 import org.conspiracraft.world.LightHelper;
 import org.conspiracraft.world.World;
@@ -91,6 +92,7 @@ public class Main {
                         World.tick();
                         World.worldType.tick();
                         World.tickItems();
+                        Rooms.tick();
                     }
 
                     player.tick();

@@ -52,7 +52,7 @@ public class IceItem extends Item implements Cloneable {
                     hoverMeridiem = true;
                 }
             }
-            int xyz = Rooms.packCellPos((int) pos.x(), (int) pos.y(), (int) pos.z());
+            long xyz = Rooms.packCellPos((int) pos.x(), (int) pos.y(), (int) pos.z());
             Room room = Rooms.getRoom(xyz);
             if (room != null) {
                 Cell cell = room.cells.get(xyz);

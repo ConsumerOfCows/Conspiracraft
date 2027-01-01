@@ -11,6 +11,8 @@ import org.conspiracraft.graphics.Renderer;
 import org.conspiracraft.gui.Menu;
 import org.conspiracraft.items.Item;
 import org.conspiracraft.items.types.ItemTypes;
+import org.conspiracraft.rooms.Molecule;
+import org.conspiracraft.rooms.Rooms;
 import org.conspiracraft.world.World;
 import org.conspiracraft.world.shapes.Blob;
 import org.joml.*;
@@ -122,10 +124,6 @@ public class InputHandler {
                     if (isKeyDown(SDL_SCANCODE_DELETE)) {
                         Blob.generatePostWorldgen((int) player.pos.x(), (int) player.pos.y(), (int) player.pos.z(), 0, 0, 20);
                     }
-                    float r = 0.f;
-                    if (isKeyDown(SDL_SCANCODE_R)) {
-                        r = (float) Math.toRadians(45);
-                    }
                     if (keyRelease(SDL_SCANCODE_X)) {
                         if (!entitiesAddQueue.isEmpty()) {
                             entitiesAddQueue.removeLast();
@@ -133,7 +131,7 @@ public class InputHandler {
                     } else if (keyRelease(SDL_SCANCODE_V)) {
                         Entity entity = ComplexEntityTypes.FROG.createEntity(
                                 new Vector3d(player.pos).add(0, player.eyeHeight, 0),
-                                new Matrix4f().rotateXYZ(r, r, 0),//.scale(0.8f, 1.95f, 0.8f),
+                                new Matrix4f(),//.scale(0.8f, 1.95f, 0.8f),
                                 (float)(Math.random()*-0.1f));
                         entity.vel = new Vector3d(player.camera.getForward()).mul(2).add(player.vel);
                         entitiesAddQueue.addLast(entity);
@@ -143,6 +141,17 @@ public class InputHandler {
                     }
                     if (keyRelease(SDL_SCANCODE_C)) {
                         player.creative = !player.creative;
+                    }
+                    if (HandManager.ddaResult != null) {
+                        if (keyRelease(SDL_SCANCODE_G)) {
+                            Rooms.inject(HandManager.ddaResult.prevHit, new Molecule(0, (isKeyDown(SDL_SCANCODE_LSHIFT) ? 10 : 1) * 412000), (isKeyDown(SDL_SCANCODE_LSHIFT) ? 10 : 1) * 111100000); //spawns 100kPa 20c oxygen
+                        }
+                        if (keyRelease(SDL_SCANCODE_E)) {
+                            Rooms.mulEnergy(HandManager.ddaResult.prevHit, 100);
+                        }
+                        if (keyRelease(SDL_SCANCODE_R)) {
+                            Rooms.mulEnergy(HandManager.ddaResult.prevHit, 0);
+                        }
                     }
                 } else {
                     if (keyRelease(SDL_SCANCODE_F11)) {
