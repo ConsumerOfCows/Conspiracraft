@@ -1,5 +1,6 @@
 package org.conspiracraft.player;
 
+import org.conspiracraft.blocks.types.BlockTypes;
 import org.conspiracraft.entities.Entity;
 import org.conspiracraft.entities.FrogEntity;
 import org.conspiracraft.entities.types.ComplexEntityTypes;
@@ -146,11 +147,20 @@ public class InputHandler {
                         if (keyRelease(SDL_SCANCODE_G)) {
                             Rooms.inject(HandManager.ddaResult.prevHit, new Molecule(0, (isKeyDown(SDL_SCANCODE_LSHIFT) ? 10 : 1) * 412000), (isKeyDown(SDL_SCANCODE_LSHIFT) ? 10 : 1) * 111100000); //spawns 100kPa 20c oxygen
                         }
-                        if (keyRelease(SDL_SCANCODE_E)) {
-                            Rooms.mulEnergy(HandManager.ddaResult.prevHit, 100);
-                        }
-                        if (keyRelease(SDL_SCANCODE_R)) {
-                            Rooms.mulEnergy(HandManager.ddaResult.prevHit, 0);
+                        if (keyRelease(SDL_SCANCODE_R) || keyRelease(SDL_SCANCODE_E)) {
+                            int mul = keyRelease(SDL_SCANCODE_E) ? 100 : 0;
+                            if (isKeyDown(SDL_SCANCODE_LSHIFT)) {
+                                int radius = (mul == 0 ? 3 : 1);
+                                for (int x = -radius; x <= radius; x++) {
+                                    for (int y = -radius; y <= radius; y++) {
+                                        for (int z = -radius; z <= radius; z++) {
+                                            Rooms.mulEnergy(new Vector3i(HandManager.ddaResult.prevHit.x() + x, HandManager.ddaResult.prevHit.y() + y, HandManager.ddaResult.prevHit.z() + z), mul);
+                                        }
+                                    }
+                                }
+                            } else {
+                                Rooms.mulEnergy(HandManager.ddaResult.prevHit, mul);
+                            }
                         }
                     }
                 } else {
@@ -205,8 +215,13 @@ public class InputHandler {
                             for (int z = startPos.z(); z < startPos.z()+chunkSize; z++) {
                                 for (int x = startPos.x(); x < startPos.x() + chunkSize; x++) {
                                     for (int y = startPos.y(); y < startPos.y() + chunkSize; y++) {
-                                        if ((z == startPos.z() || z == startPos.z()+chunkSize-1) || (x == startPos.x() || x == startPos.x()+chunkSize-1) || (y == startPos.y() || y == startPos.y()+chunkSize-1)) {
-                                            World.setBlock(x, y, z, 1, 15);
+                                        int boundaries = ((x == startPos.x() || x == startPos.x() + chunkSize - 1) ? 1 : 0)
+                                                + ((y == startPos.y() || y == startPos.y() + chunkSize - 1) ? 1 : 0)
+                                                + ((z == startPos.z() || z == startPos.z() + chunkSize - 1) ? 1 : 0);
+                                        if (boundaries >= 2) {
+                                            World.setBlock(x, y, z, BlockTypes.STEEL_PLATING.id, 0);
+                                        } else if (boundaries == 1) {
+                                            World.setBlock(x, y, z, BlockTypes.GLASS.id, 0);
                                         }
                                     }
                                 }

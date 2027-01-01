@@ -21,6 +21,9 @@ import org.conspiracraft.graphics.textures.Texture;
 import org.conspiracraft.gui.GUI;
 import org.conspiracraft.items.Item;
 import org.conspiracraft.items.types.ItemTypes;
+import org.conspiracraft.rooms.Cell;
+import org.conspiracraft.rooms.Room;
+import org.conspiracraft.rooms.Rooms;
 import org.conspiracraft.space.Celestials;
 import org.conspiracraft.space.Planet;
 import org.conspiracraft.utils.Utils;
@@ -402,6 +405,7 @@ public class Renderer {
         }
         modelOffset.set(0);
         pushUBO.updateTex(null); //use no texture
+        drawGasDebug();
         //drawHeightmapDebug();
         //for (AmbientParticle particle : Main.player.ambientParticles) {particle.draw();}
         for (Effect effect : effects) {effect.draw();}
@@ -550,7 +554,39 @@ public class Renderer {
         currentComputePipeline = pipeline;
         vkCmdBindPipeline(currentCmdBuffer, VK_PIPELINE_BIND_POINT_COMPUTE, currentComputePipeline.vkPipeline);
     }
-
+    public static Vector3f[] debugColors = new Vector3f[]{new Vector3f(1, 0, 0), new Vector3f(1, 0.5f, 0), new Vector3f(1, 1, 0), new Vector3f(0, 1, 0), new Vector3f(0, 1, 1),
+            new Vector3f(0, 0, 1), new Vector3f(0.5f, 0, 1), new Vector3f(1, 0, 0.33f), new Vector3f(1, 0, 1), new Vector3f(1), new Vector3f(0.5f), new Vector3f(0)};
+    public static void drawRoomsDebug() {
+        Random roomRand = new Random(911);
+        int i = 0;
+        for (Room room : Rooms.rooms) {
+            Vector3f color = debugColors[i];
+            i++;
+            if (i >= debugColors.length) {
+                i = 0;
+            }
+            for (long xyz : room.cells.keySet()) {
+                if (!room.cells.get(xyz).molecules.isEmpty()) {
+                    Vector3i cellPos = Rooms.unpackCellPos(xyz);
+                    drawCube(new Matrix4f().setTranslation((float) (cellPos.x() + roomRand.nextFloat() - warpOffset.x()), (float) (cellPos.y() + roomRand.nextFloat() - warpOffset.y()), (float) (cellPos.z() + roomRand.nextFloat() - warpOffset.z())).scale(0.125f), new Vector4f(color.x(), color.y(), color.z(), 1.f));
+                }
+            }
+        }
+    }
+    public static void drawGasDebug() {
+        Random roomRand = new Random(911);
+        int i = 0;
+        for (Room room : Rooms.rooms) {
+            for (long xyz : room.cells.keySet()) {
+                if (!room.cells.get(xyz).molecules.isEmpty()) {
+                    Cell cell = room.cells.get(xyz);
+                    Vector3f color = Utils.getColorOfTemp(cell.getTemperature());
+                    Vector3i cellPos = Rooms.unpackCellPos(xyz);
+                    drawCube(new Matrix4f().setTranslation((float) (cellPos.x() + roomRand.nextFloat() - warpOffset.x()), (float) (cellPos.y() + roomRand.nextFloat() - warpOffset.y()), (float) (cellPos.z() + roomRand.nextFloat() - warpOffset.z())).scale(0.125f), new Vector4f(color.x(), color.y(), color.z(), 1.f));
+                }
+            }
+        }
+    }
     public static void drawHeightmapDebug() {
         int playerRX = (int)(player.pos.x()/regionSize), playerRZ = (int)(player.pos.z()/regionSize);
         long rP2D = packRegionPos(playerRX, 0, playerRZ);

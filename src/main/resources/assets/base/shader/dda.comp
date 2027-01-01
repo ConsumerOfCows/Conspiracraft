@@ -839,6 +839,9 @@ void main() {
         float nightHueFactor = mix(0.97f, 0.f, dayness);
         vec4 rasterColor = texelFetch(Sampler2D[nonuniformEXT(pushUbo.tex.y)], coords, 0);
         if (rasterDepth > depth && rasterColor.a > 0) { //|| rasterDepth >= 0.0115f
+            if (rasterDepth > transparentDepth) {
+                tint = vec4(1);
+            }
             isSky = false;
             emissive = false;
             celestial = false;
