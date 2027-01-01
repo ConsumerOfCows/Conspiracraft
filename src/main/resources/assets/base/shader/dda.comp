@@ -18,6 +18,12 @@ layout(set = 0, binding = 0) readonly uniform GlobalUBO {
     vec4 skylightMul;
     int season;
 } globalUbo;
+struct VoxelBuffers {
+    int chunks;
+    int voxels;
+    int lightChunks;
+    int lights;
+};
 layout(push_constant) uniform PushUBO {
     mat4 model;
     vec4 color;
@@ -32,10 +38,7 @@ layout(push_constant) uniform PushUBO {
     int materials;
     int noises;
     int blueNoise;
-    int chunks;
-    int voxels;
-    int lightChunks;
-    int lights;
+    VoxelBuffers voxels;
 } pushUbo;
 struct ChunkStruct {
     int pointer;
@@ -99,11 +102,11 @@ int wrapCoord(int v, int coordScale) {
 }
 ChunkStruct lightChunk = ChunkStruct(0, 0, 0, 0, 0, 0, 0);
 int lightValuesPerInt = -1;
-int lightchunkBufLength = chunkBuf[nonuniformEXT(pushUbo.lightChunks)].data.length();
+int lightchunkBufLength = chunkBuf[nonuniformEXT(pushUbo.voxels.lightChunks)].data.length();
 void updateLightChunkData(ivec3 chunkPos) {
     int condensedChunkPos = (((wrapCoord(chunkPos.x, sizeChunks)*sizeChunks)+wrapCoord(chunkPos.z, sizeChunks))*heightChunks)+wrapCoord(chunkPos.y, heightChunks);
     if (condensedChunkPos >= 0 && condensedChunkPos < lightchunkBufLength) {
-        lightChunk = chunkBuf[nonuniformEXT(pushUbo.lightChunks)].data[condensedChunkPos];
+        lightChunk = chunkBuf[nonuniformEXT(pushUbo.voxels.lightChunks)].data[condensedChunkPos];
         lightValuesPerInt = lightChunk.bitsPerValue <= 0 ? lightChunk.bitsPerValue : 32 / lightChunk.bitsPerValue;
     }
 }
@@ -114,7 +117,7 @@ const int maxBlocklightLevel = 31;
 const int maxSunlightLevel = 23;
 const vec4 maxLightLevel = vec4(maxBlocklightLevel, maxBlocklightLevel, maxBlocklightLevel, maxSunlightLevel);
 const int fullSunlight = 385875968;
-int lightBufLength = intBuf[nonuniformEXT(pushUbo.lights)].data.length();
+int lightBufLength = intBuf[nonuniformEXT(pushUbo.voxels.lights)].data.length();
 int getLightData(int x, int y, int z) {
     updateLightChunkData(x, y, z);
     if (lightValuesPerInt <= 0) {return fullSunlight;} // if (lightValuesPerInt <= 0) {return lightValuesPerInt == 0 ? fullSunlight : 0;}
@@ -125,9 +128,9 @@ int getLightData(int x, int y, int z) {
 
     int index = lightChunk.pointer+lightChunk.paletteSize+intIndex;
     //if (index < 0 || index >= lightBufLength) return fullSunlight;
-    int key = lightChunk.pointer+((intBuf[nonuniformEXT(pushUbo.lights)].data[index] >> bitIndex) & lightChunk.valueMask);
+    int key = lightChunk.pointer+((intBuf[nonuniformEXT(pushUbo.voxels.lights)].data[index] >> bitIndex) & lightChunk.valueMask);
     //if (key < 0 || key >= lightBufLength) return fullSunlight;
-    return intBuf[nonuniformEXT(pushUbo.lights)].data[key];
+    return intBuf[nonuniformEXT(pushUbo.voxels.lights)].data[key];
 }
 vec4 getLight(int x, int y, int z) {
     int lightData = getLightData(x, y, z);
@@ -174,18 +177,18 @@ vec4 getLightSmooth(vec3 pos, vec3 norm) {
 
 ChunkStruct chunk = ChunkStruct(0, 0, 0, 0, 0, 0, 0);
 int blockValuesPerInt = 0;
-int chunkBufLength = chunkBuf[nonuniformEXT(pushUbo.chunks)].data.length();
+int chunkBufLength = chunkBuf[nonuniformEXT(pushUbo.voxels.chunks)].data.length();
 void updateChunkData(ivec3 chunkPos) {
     int condensedChunkPos = (((wrapCoord(chunkPos.x, sizeChunks)*sizeChunks)+wrapCoord(chunkPos.z, sizeChunks))*heightChunks)+wrapCoord(chunkPos.y, heightChunks);
     if (condensedChunkPos >= 0 && condensedChunkPos < chunkBufLength) {
-        chunk = chunkBuf[nonuniformEXT(pushUbo.chunks)].data[condensedChunkPos];
+        chunk = chunkBuf[nonuniformEXT(pushUbo.voxels.chunks)].data[condensedChunkPos];
         blockValuesPerInt = chunk.bitsPerValue <= 0 ? 0 : 32 / chunk.bitsPerValue;
     }
 }
 void updateChunkData(int x, int y, int z) {
     updateChunkData(ivec3(x, y, z) >> 4);
 }
-int voxelBufLength = intBuf[nonuniformEXT(pushUbo.voxels)].data.length();
+int voxelBufLength = intBuf[nonuniformEXT(pushUbo.voxels.voxels)].data.length();
 int getBlockData(int x, int y, int z) {
     if (chunk.bitsPerValue < 1) {return chunk.valueMask;}
     //if (blockValuesPerInt <= 0) {return 0;}
@@ -197,9 +200,9 @@ int getBlockData(int x, int y, int z) {
     int index = chunk.pointer+chunk.paletteSize+intIndex;
     //if (index < 0 || index >= voxelBufLength) return 0;
 
-    int key = chunk.pointer+((intBuf[nonuniformEXT(pushUbo.voxels)].data[index] >> bitIndex) & chunk.valueMask);
+    int key = chunk.pointer+((intBuf[nonuniformEXT(pushUbo.voxels.voxels)].data[index] >> bitIndex) & chunk.valueMask);
     //if (key < 0 || key >= voxelBufLength) return 0;
-    return intBuf[nonuniformEXT(pushUbo.voxels)].data[key];
+    return intBuf[nonuniformEXT(pushUbo.voxels.voxels)].data[key];
 }
 ivec2 getBlock(int x, int y, int z) {
     int blockData = getBlockData(x, y, z);
@@ -223,7 +226,7 @@ LongStruct getLod(ivec3 lodPos) {
     //if (blockValuesPerInt <= 0) {return LongStruct(0, 0);}
     int pointer = chunk.pointer+chunk.paletteSize+int(ceil(float(blocksPerChunk)/blockValuesPerInt));
     int index = pointer+(packLodPos(lodPos)*2);
-    return LongStruct(intBuf[nonuniformEXT(pushUbo.voxels)].data[index], intBuf[nonuniformEXT(pushUbo.voxels)].data[index+1]);
+    return LongStruct(intBuf[nonuniformEXT(pushUbo.voxels.voxels)].data[index], intBuf[nonuniformEXT(pushUbo.voxels.voxels)].data[index+1]);
     //return LongStruct(0xFFFFFFFF, 0xFFFFFFFF);//lodData[nonuniformEXT(pushUbo.lods)].lods[packLodPos(lodPos)];
 }
 
@@ -813,10 +816,11 @@ void main() {
         bool isSky = color.a < alphaMax;
         float depth = 0.f;
         float dayness = max(0, globalUbo.skylightMul.w-0.5f)*2;
+        float maxFogginess = globalUbo.fogginess > 0 ? 1.f-max(0, globalUbo.fogginess-1) : 0;
         if (isSky) {
             primaryLightPos = ogPos + ogDir * renderDistance;
-            if (dayness < 1) {
-                color = mix(texture(SamplerCube[nonuniformEXT(pushUbo.tex2.w)], ogDir), vec4(1), dayness);
+            if (dayness < 1 || maxFogginess < 0.1f) {
+                color = mix(texture(SamplerCube[nonuniformEXT(pushUbo.tex2.w)], ogDir), vec4(1), maxFogginess*dayness);
                 celestial = true;
             }
         } else {
@@ -902,7 +906,6 @@ void main() {
             }
         }
         ambientLight-=min(0.175f, distance(camPos, primaryLightPos)/5000.f);
-        float maxFogginess = globalUbo.fogginess > 0 ? 1.f-max(0, globalUbo.fogginess-1) : 0;
         //        bool isNight = globalUbo.skylight.w < 1.f;
         //        float nightness = 1-globalUbo.skylightMul.w;
         //        float desaturationFactor = min(0.05f, nightness);

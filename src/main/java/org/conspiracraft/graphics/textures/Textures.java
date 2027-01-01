@@ -41,6 +41,7 @@ public class Textures {
     public static Texture bloom;
     public static Texture skybox;
     public static Texture celestials;
+    public static Texture heightmap;
 
     public static Texture create(float resDiv, int width, int height, int channels, int format, int usage, boolean windowResizable) {
         Texture texture = new Texture(resDiv, width, height, channels, format, usage, windowResizable);
@@ -102,6 +103,7 @@ public class Textures {
         bloom = create(4.f, Settings.width, Settings.height, 4, defaultRenderFormat, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, true).repeating(VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_BORDER);
         skybox = create(256, 256, 4, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, false);
         celestials = create(256, 96, 4, VK_FORMAT_R8G8B8A8_UNORM, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, false);
+        heightmap = create(2048, 2048, 1, VK_FORMAT_R16_UNORM, VK_IMAGE_USAGE_STORAGE_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, false);
         textures.forEach((tex) -> {tex.create(stack);});
         pushUBO.updatePermanentTextures();
     }
